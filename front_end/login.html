@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkillShare Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+    <div class="mx-auto flex min-h-screen max-w-6xl items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
+        <div class="w-full rounded-[2rem] bg-white p-8 shadow-[0_24px_60px_rgba(15,23,42,0.08)] sm:p-12">
+            <div class="mb-8 flex flex-col gap-3 text-center">
+                <div class="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-3xl bg-brand text-white text-2xl font-semibold">S</div>
+                <h1 class="text-3xl font-semibold text-slate-900">Welcome back</h1>
+                <p class="text-sm text-slate-500">Sign in to manage your SkillShare dashboard.</p>
+            </div>
+            <form id="loginForm" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700">Email</label>
+                    <input name="email" type="email" required class="mt-2 w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700">Password</label>
+                    <input name="password" type="password" required class="mt-2 w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20" />
+                </div>
+                <p id="loginError" class="text-sm text-red-600 hidden"></p>
+                <button type="submit" class="w-full rounded-3xl bg-brand px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-brand/20 transition hover:bg-blue-600">Sign in</button>
+            </form>
+            <p class="mt-6 text-center text-sm text-slate-500">Don't have an account? <a href="signup.html" class="font-semibold text-brand hover:text-blue-600">Create one</a></p>
+        </div>
+    </div>
+    <script>
+        const apiUrl = 'http://localhost:5000';
+        const loginForm = document.getElementById('loginForm');
+        const loginError = document.getElementById('loginError');
+
+        if (localStorage.getItem('currentUser')) {
+            window.location.href = 'index.html';
+        }
+
+        loginForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            loginError.classList.add('hidden');
+            const formData = new FormData(loginForm);
+            const payload = {
+                email: formData.get('email').trim(),
+                password: formData.get('password').trim()
+            };
+            try {
+                const response = await fetch(`${apiUrl}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) {
+                    const text = await response.text();
+                    loginError.textContent = `Login failed: ${text || response.statusText}`;
+                    loginError.classList.remove('hidden');
+                    return;
+                }
+                const user = await response.json();
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                window.location.href = 'index.html';
+            } catch (error) {
+                loginError.textContent = `Failed to fetch: ${error.message}`;
+                loginError.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>

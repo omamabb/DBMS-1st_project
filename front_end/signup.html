@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkillShare Sign Up</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: '#ea580c', // এখানে অরেঞ্জ কালারটি ডিফাইন করা হলো
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .role-card.active { border-color: #ea580c; background-color: #fff7ed; }
+    </style>
+</head>
+<body class="min-h-screen bg-[#FDFBF9] text-slate-900">
+    <div class="mx-auto flex min-h-screen max-w-xl items-center justify-center px-4 py-10">
+        <div class="w-full rounded-[2.5rem] bg-white p-8 shadow-[0_24px_60px_rgba(234,88,12,0.08)] sm:p-12 border border-orange-50">
+            <div class="mb-8 flex flex-col gap-3 text-center">
+                <div class="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-white text-2xl font-bold shadow-lg shadow-orange-200">S</div>
+                <h1 class="text-3xl font-bold text-slate-900">Create account</h1>
+                <p class="text-sm text-slate-500">Join SkillShare to start learning or teaching.</p>
+            </div>
+
+            <form id="signupForm" class="space-y-5">
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div id="studentRole" onclick="setRole('Student')" class="role-card cursor-pointer border-2 border-slate-100 rounded-3xl p-4 text-center transition-all hover:border-orange-200 active">
+                        <span class="block text-2xl mb-1">📖</span>
+                        <span class="block font-bold text-sm">Student</span>
+                        <span class="text-[10px] text-slate-400">Learn from tutors</span>
+                    </div>
+                    <div id="tutorRole" onclick="setRole('Tutor')" class="role-card cursor-pointer border-2 border-slate-100 rounded-3xl p-4 text-center transition-all hover:border-orange-200">
+                        <span class="block text-2xl mb-1">🎓</span>
+                        <span class="block font-bold text-sm">Tutor</span>
+                        <span class="text-[10px] text-slate-400">Teach students</span>
+                    </div>
+                </div>
+                
+                <input type="hidden" name="userRole" id="userRoleInput" value="Student">
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-widest text-slate-500 ml-1">Full Name</label>
+                    <input name="fullName" placeholder="John Doe" required class="mt-2 w-full rounded-2xl border-2 border-orange-50 bg-orange-50/30 px-5 py-3 text-sm outline-none focus:border-brand transition" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-widest text-slate-500 ml-1">Email</label>
+                    <input name="email" type="email" placeholder="john@example.com" required class="mt-2 w-full rounded-2xl border-2 border-orange-50 bg-orange-50/30 px-5 py-3 text-sm outline-none focus:border-brand transition" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-widest text-slate-500 ml-1">Password</label>
+                    <input name="password" type="password" placeholder="••••••••" required class="mt-2 w-full rounded-2xl border-2 border-orange-50 bg-orange-50/30 px-5 py-3 text-sm outline-none focus:border-brand transition" />
+                </div>
+
+                <p id="signupError" class="text-sm text-red-600 hidden bg-red-50 p-3 rounded-xl text-center font-medium"></p>
+                
+                <button type="submit" class="w-full rounded-2xl bg-brand px-5 py-4 text-sm font-bold text-white shadow-lg shadow-orange-200 transition hover:bg-orange-700">Create account</button>
+            </form>
+            <p class="mt-8 text-center text-sm text-slate-500 font-medium">Already have an account? <a href="login.html" class="font-bold text-brand hover:underline">Sign in</a></p>
+        </div>
+    </div>
+
+    <script>
+        const apiUrl = 'http://localhost:5000';
+        
+        // Role selection handler
+        function setRole(role) {
+            document.getElementById('userRoleInput').value = role;
+            document.querySelectorAll('.role-card').forEach(el => el.classList.remove('active'));
+            if(role === 'Student') document.getElementById('studentRole').classList.add('active');
+            else document.getElementById('tutorRole').classList.add('active');
+        }
+
+        // URL logic: Become a Tutor এ ক্লিক করলে অটো টিউটর সিলেক্ট হবে
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('role') === 'tutor') {
+            setRole('Tutor');
+        }
+
+        const signupForm = document.getElementById('signupForm');
+        const signupError = document.getElementById('signupError');
+
+        signupForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            signupError.classList.add('hidden');
+            const formData = new FormData(signupForm);
+            const payload = {
+                fullName: formData.get('fullName').trim(),
+                email: formData.get('email').trim(),
+                password: formData.get('password').trim(),
+                userRole: formData.get('userRole')
+            };
+            try {
+                const response = await fetch(`${apiUrl}/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) {
+                    const text = await response.text();
+                    signupError.textContent = `Registration failed: ${text || response.statusText}`;
+                    signupError.classList.remove('hidden');
+                    return;
+                }
+                window.location.href = 'login.html';
+            } catch (error) {
+                signupError.textContent = `Server connection failed. Make sure backend is running.`;
+                signupError.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>

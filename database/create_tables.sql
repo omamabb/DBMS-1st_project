@@ -1,0 +1,34 @@
+
+USE SkillShareDB;
+
+CREATE TABLE Users (
+    UserID INT PRIMARY KEY IDENTITY(1,1),
+    FullName NVARCHAR(100) NOT NULL,
+    Email NVARCHAR(100) UNIQUE NOT NULL,
+    UserPassword NVARCHAR(100) NOT NULL,
+    UserRole NVARCHAR(20) -- Tutor or Student
+);
+
+
+CREATE TABLE Skills (
+    SkillID INT PRIMARY KEY IDENTITY(1,1),
+    SkillName NVARCHAR(100) NOT NULL
+);
+
+
+CREATE TABLE Lessons (
+    LessonID INT PRIMARY KEY IDENTITY(1,1),
+    TutorID INT FOREIGN KEY REFERENCES Users(UserID),
+    SkillID INT FOREIGN KEY REFERENCES Skills(SkillID),
+    Title NVARCHAR(200),
+    Price DECIMAL(10, 2)
+);
+
+
+CREATE TABLE Bookings (
+    BookingID INT PRIMARY KEY IDENTITY(1,1),
+    LessonID INT FOREIGN KEY REFERENCES Lessons(LessonID),
+    StudentID INT FOREIGN KEY REFERENCES Users(UserID),
+    BookingStatus NVARCHAR(20) DEFAULT 'Pending',
+    BookingDate DATETIME DEFAULT GETDATE()
+);

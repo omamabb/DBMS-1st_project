@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "cors": "^2.8.6",
+    "msnodesqlv8": "^5.1.9",
+    "mssql": "^7.3.5"
+  }
+}

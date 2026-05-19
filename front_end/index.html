@@ -1,0 +1,482 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkillShare - Premium Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: '#ea580c',
+                        'brand-soft': '#fff7ed',
+                        'hero-bg': '#F9F7F2',
+                        'hero-text': '#4A2C2A'
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        h1, h2, h3, h4, .font-sora { font-family: 'Sora', sans-serif; }
+        .card-glow { box-shadow: 0 24px 60px rgba(234, 88, 12, 0.08); }
+        .tab-button.active { background-color: #ea580c; color: #ffffff; }
+        .nav-active { background-color: #ea580c !important; color: white !important; }
+        .page-btn.active { background-color: #ea580c; color: white; border-color: #ea580c; }
+        /* Skill Card Hover */
+        .skill-card:hover { transform: translateY(-5px); border-color: #ea580c; }
+    </style>
+</head>
+<body class="min-h-screen bg-[#FDFBF9] text-slate-900">
+
+    <section id="heroSection" class="bg-hero-bg py-20 px-4 text-center border-b border-orange-100">
+        <div class="max-w-4xl mx-auto">
+            <span class="bg-white px-4 py-2 rounded-full text-xs font-semibold shadow-sm border border-orange-100 text-orange-600 italic">
+                🎓SkillShare: Built for students & tutors
+            </span>
+            <h1 class="text-5xl md:text-7xl font-bold mt-8 text-hero-text">
+                Learn anything, <br>
+                <span class="text-orange-600 italic underline decoration-orange-200">from anyone</span>
+            </h1>
+            <div class="mt-10 flex flex-wrap justify-center gap-4">
+                <button onclick="document.getElementById('lessons').scrollIntoView({behavior: 'smooth'})" 
+                        class="bg-orange-600 text-white px-8 py-4 rounded-full font-bold hover:bg-orange-700 transition shadow-lg shadow-orange-200">
+                    Find a Tutor →
+                </button>
+                <a href="signup.html" class="inline-block bg-white border-2 border-orange-100 px-8 py-4 rounded-full font-bold hover:bg-orange-50 transition text-orange-700 text-center">
+    Become a Tutor
+</a>
+            </div>
+        </div>
+    </section>
+
+    <div class="min-h-screen lg:flex">
+        <aside class="hidden lg:flex lg:w-72 xl:w-80 flex-col bg-white border-r border-orange-50 px-6 py-8">
+            <div class="mb-10">
+                <div class="inline-flex items-center justify-center rounded-3xl bg-orange-600 text-white w-12 h-12 mb-4 shadow-lg shadow-orange-200">
+                    <span class="text-lg font-bold">S</span>
+                </div>
+                <h1 class="text-2xl font-bold tracking-tight text-hero-text">SkillShare</h1>
+            </div>
+            <nav class="space-y-2 text-sm font-bold text-slate-600">
+                <button data-target="top" class="w-full text-left rounded-2xl bg-orange-600 text-white px-5 py-4 shadow-sm nav-btn nav-active">Dashboard</button>
+                <button data-target="lessons" class="w-full text-left rounded-2xl px-5 py-4 hover:bg-orange-50 transition nav-btn">Lessons Library</button>
+                <button data-target="directory" id="navTutorDir" class="w-full text-left rounded-2xl px-5 py-4 hover:bg-orange-50 transition nav-btn">User Directory</button>
+                <button data-target="bookingHistory" class="w-full text-left rounded-2xl px-5 py-4 hover:bg-orange-50 transition nav-btn">My Bookings</button>
+            </nav>
+            <div class="mt-auto pt-8 border-t border-orange-50">
+                <div class="flex items-center gap-3">
+                    <div id="userInitials" class="h-12 w-12 rounded-2xl bg-orange-100 grid place-items-center text-orange-600 font-bold">U</div>
+                    <div>
+                        <p id="sideUserName" class="text-sm font-bold truncate w-40 text-hero-text">User Name</p>
+                        <p id="sideUserRole" class="text-[10px] text-orange-500 font-bold uppercase tracking-widest">Role</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+            <div id="top">
+                <header class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+                    <div>
+                        <p id="dashboardType" class="text-xs uppercase tracking-[0.3em] font-bold text-orange-500">ADMIN DASHBOARD</p>
+                        <h2 id="welcomeText" class="mt-2 text-3xl font-bold text-hero-text font-sora">Hi, Welcome back! 👋</h2>
+                    </div>
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                        <div class="relative w-full sm:w-[320px]">
+                            <input id="searchInput" type="search" placeholder="Search skills or tutors..."
+                                class="w-full rounded-full border-2 border-orange-50 bg-white px-6 py-3 text-sm shadow-sm focus:ring-2 focus:ring-orange-200 outline-none transition" />
+                        </div>
+                        <button id="openAddButton" class="hidden inline-flex items-center justify-center rounded-full bg-orange-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-orange-200 hover:bg-orange-700">
+                            + Add Lesson
+                        </button>
+                        <button id="logoutButton" class="rounded-full bg-red-50 px-6 py-3 text-sm font-bold text-red-600 hover:bg-red-100 transition">Logout</button>
+                    </div>
+                </header>
+
+                <section class="mt-10 grid gap-6 md:grid-cols-3 lg:grid-cols-6">
+    <div class="rounded-[2.5rem] bg-white p-8 card-glow border border-orange-50">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">Total Lessons</p>
+        <p id="totalLessons" class="mt-4 text-4xl font-extrabold text-hero-text">0</p>
+    </div>
+    <div class="rounded-[2.5rem] bg-white p-8 card-glow border border-orange-50">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">Active Students</p>
+        <p id="totalStudents" class="mt-4 text-4xl font-extrabold text-hero-text">0</p>
+    </div>
+    <div class="rounded-[2.5rem] bg-white p-8 card-glow border border-orange-50">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">Expert Tutors</p>
+        <p id="totalTutors" class="mt-4 text-4xl font-extrabold text-hero-text">0</p>
+    </div>
+    <div class="rounded-[2.5rem] bg-white p-8 card-glow border border-orange-50">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">Total Revenue</p>
+        <p id="totalRevenue" class="mt-4 text-4xl font-extrabold text-hero-text">0</p>
+    </div>
+    <div class="rounded-[2.5rem] bg-white p-8 card-glow border border-orange-50">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">Avg. Price</p>
+        <p id="avgPrice" class="mt-4 text-4xl font-extrabold text-hero-text">0</p>
+    </div>
+    <div class="rounded-[2.5rem] bg-white p-8 card-glow border border-orange-50">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">Highest Price</p>
+        <p id="maxPrice" class="mt-4 text-4xl font-extrabold text-hero-text">0</p>
+    </div>
+</section>
+
+                <section id="skillCategories" class="mt-16">
+                    <h3 class="text-2xl font-bold text-hero-text font-sora mb-2">Browse by skill</h3>
+                    <p class="text-sm text-slate-500 mb-8">Pick a category and discover great tutors.</p>
+                    <div id="skillsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6">
+                        </div>
+                </section>
+
+                <section id="lessons" class="mt-16 scroll-mt-10">
+                    <div class="mb-8 flex items-end justify-between">
+                        <h3 class="text-2xl font-bold text-hero-text font-sora">Browse Lessons</h3>
+                        <p id="resultsText" class="text-sm font-bold text-orange-600"></p>
+                    </div>
+                    <div id="lessonsGrid" class="grid gap-8 sm:grid-cols-2 xl:grid-cols-3"></div>
+                    <div id="paginationControls" class="mt-12 flex justify-center items-center gap-3"></div>
+                </section>
+
+                <section id="directory" class="mt-20 hidden scroll-mt-10">
+                    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-8">
+                        <h3 class="text-2xl font-bold text-hero-text font-sora">User Directory</h3>
+                        <div class="inline-flex rounded-full bg-orange-50 p-1 border border-orange-100">
+                            <button id="studentsTab" class="tab-button rounded-full px-8 py-2 text-sm font-bold transition active">Students</button>
+                            <button id="tutorsTab" class="tab-button rounded-full px-8 py-2 text-sm font-bold transition">Tutors</button>
+                        </div>
+                    </div>
+                    <div class="overflow-hidden rounded-[2.5rem] bg-white card-glow border border-orange-50 overflow-x-auto">
+                        <table class="min-w-full text-left">
+                            <thead class="bg-orange-50/50 text-xs font-bold uppercase tracking-widest text-hero-text">
+                                <tr><th class="px-8 py-5">Name</th><th class="px-8 py-5">Email</th><th class="px-8 py-5">Joined</th></tr>
+                            </thead>
+                            <tbody id="directoryTableBody" class="divide-y divide-orange-50"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section id="bookingHistory" class="mt-20 scroll-mt-10">
+                    <h3 class="text-2xl font-bold text-hero-text font-sora mb-8">Recent Bookings</h3>
+                    <div class="overflow-hidden rounded-[2.5rem] bg-white card-glow border border-orange-50 overflow-x-auto">
+                        <table class="min-w-full text-left">
+                            <thead class="bg-orange-50/50 text-xs font-bold uppercase tracking-widest text-hero-text">
+                                <tr><th class="px-8 py-5">Student</th><th class="px-8 py-5">Lesson</th><th class="px-8 py-5">Date</th><th class="px-8 py-5 text-center">Status</th></tr>
+                            </thead>
+                            <tbody id="bookingsTableBody" class="divide-y divide-orange-50"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+   
+
+    <div id="addLessonModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+        <div class="w-full max-w-xl rounded-[2.5rem] bg-white p-10 shadow-2xl border border-orange-100">
+            <h4 class="text-2xl font-bold mb-6 font-sora text-hero-text text-center">Create New Lesson</h4>
+            <form id="lessonForm" class="grid gap-5">
+                <input name="title" placeholder="Lesson Title" required class="w-full rounded-2xl border-2 border-orange-50 bg-orange-50/30 px-5 py-4 outline-none focus:border-orange-200" />
+                <div class="grid grid-cols-2 gap-4">
+                    <select id="tutorSelect" name="tutorId" required class="rounded-2xl border-2 border-orange-50 bg-orange-50/30 px-5 py-4 outline-none"></select>
+                    <select id="skillSelect" name="skillId" required class="rounded-2xl border-2 border-orange-50 bg-orange-50/30 px-5 py-4 outline-none"></select>
+                </div>
+                <input name="price" type="number" placeholder="Price (BDT)" required class="w-full rounded-2xl border-2 border-orange-50 bg-orange-50/30 px-5 py-4 outline-none" />
+                <div class="flex gap-4 mt-6">
+                    <button type="button" id="closeAddButton" class="flex-1 rounded-2xl border-2 py-4 font-bold text-slate-500 hover:bg-slate-50 transition">Cancel</button>
+                    <button type="submit" class="flex-1 rounded-2xl bg-orange-600 py-4 font-bold text-white hover:bg-orange-700 transition">Save Lesson</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const apiUrl = 'http://localhost:5000';
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        
+        let lessons = [], students = [], tutors = [], bookings = [], activeDirectory = 'students';
+        let currentLessonPage = 1;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (currentUser) {
+                const role = currentUser.userRole || currentUser.UserRole;
+                const name = currentUser.fullName || currentUser.FullName;
+                document.getElementById('sideUserName').textContent = name;
+                document.getElementById('sideUserRole').textContent = role;
+                document.getElementById('userInitials').textContent = name[0].toUpperCase();
+                document.getElementById('dashboardType').textContent = `${role} Dashboard`;
+                document.getElementById('welcomeText').textContent = `Hi, ${name.split(' ')[0]}! 👋`;
+
+                if (role === 'Admin' || role === 'Tutor') document.getElementById('openAddButton').classList.remove('hidden');
+                if (role === 'Admin') document.getElementById('navTutorDir').classList.remove('hidden');
+                else document.getElementById('navTutorDir').classList.add('hidden');
+                
+                loadAllData();
+            }
+        });
+
+        async function loadAllData() {
+            await Promise.all([
+                fetchAdminStats(), 
+                fetchSkills(), 
+                fetchLessons(1), 
+                fetchStudents(), 
+                fetchTutorsDirectory(), 
+                fetchBookingHistory(), 
+                populateLessonFormOptions()
+            ]);
+        }
+
+        // SKILLS FETCH (BIG CARDS)
+        async function fetchSkills() {
+            try {
+                const res = await fetch(`${apiUrl}/skills`);
+                const skills = await res.json();
+                const grid = document.getElementById('skillsGrid');
+                
+                grid.innerHTML = skills.map(s => {
+                    
+                    let icon = '🎓'; 
+                    if(s.SkillName.includes('Web')) icon = '<span class="text-orange-500">&lt;/&gt;</span>';
+                    else if(s.SkillName.includes('Music')) icon = '🎵';
+                    else if(s.SkillName.includes('Photography')) icon = '📸';
+                    else if(s.SkillName.includes('Art')) icon = '🎨';
+                    else if(s.SkillName.includes('Language')) icon = '💻';
+                    else if(s.SkillName.includes('Yoga Training')) icon = '🏋';
+                    else if(s.SkillName.includes('Cooking')) icon = '🍳';
+                    else if(s.SkillName.includes('Math')) icon = '+-%';
+
+                    
+
+                    return `
+                        <button onclick="handleSkillClick('${s.SkillName}')" 
+                            class="skill-card flex flex-col items-center justify-center bg-white border border-orange-50 rounded-[2.5rem] p-8 card-glow transition-all duration-300 group">
+                            <div class="w-14 h-14 rounded-2xl bg-orange-50 flex items-center justify-center text-2xl mb-4 group-hover:bg-orange-600 group-hover:text-white transition-colors">
+                                ${icon}
+                            </div>
+                            <span class="text-sm font-bold text-hero-text text-center">${s.SkillName}</span>
+                        </button>
+                    `;
+                }).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        window.handleSkillClick = async (skillName) => {
+            document.getElementById('searchInput').value = skillName;
+            const res = await fetch(`${apiUrl}/tutors?search=${skillName.toLowerCase()}`);
+            const data = await res.json();
+            renderLessons(data);
+            document.getElementById('paginationControls').innerHTML = ''; 
+            document.getElementById('resultsText').textContent = `Showing results for: ${skillName}`;
+        };
+
+        // REMAINDER OF LOGIC 
+        async function fetchLessons(page = 1) {
+            currentLessonPage = page;
+            try {
+                const response = await fetch(`${apiUrl}/lessons?page=${page}&limit=9`);
+                const data = await response.json();
+                lessons = data.lessons || [];
+                renderLessons(lessons);
+                renderPagination(data.pagination);
+            } catch (error) { console.error(error); }
+        }
+
+        function renderLessons(list) {
+            const grid = document.getElementById('lessonsGrid');
+            grid.innerHTML = list.map(l => `
+                <article class="rounded-[2.5rem] bg-white p-8 card-glow border border-orange-50 flex flex-col justify-between hover:scale-[1.02] transition duration-300">
+                    <div>
+                        <span class="bg-orange-100 text-orange-600 px-4 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest">${l.SkillName || 'Expert'}</span>
+                        <h4 class="mt-5 text-xl font-bold text-hero-text">${l.Title}</h4>
+                        <p class="text-sm text-slate-500 mt-2 font-medium">with <span class="text-orange-600">${l.TutorName}</span></p>
+                    </div>
+                    <div class="mt-8 pt-6 border-t border-orange-50 flex items-center justify-between">
+                        <span class="font-black text-xl text-hero-text">${Number(l.Price).toFixed(0)} <small class="text-xs font-bold text-slate-400">BDT</small></span>
+                        <button onclick="handleBook(${l.LessonID})" class="bg-orange-600 text-white px-6 py-2 rounded-full text-xs font-bold hover:bg-orange-700 transition">Book Now</button>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function renderPagination(info) {
+            const container = document.getElementById('paginationControls');
+            if (!info || info.totalPages <= 1) { container.innerHTML = ''; return; }
+            let html = '';
+            for (let i = 1; i <= info.totalPages; i++) {
+                html += `<button onclick="fetchLessons(${i})" class="page-btn w-10 h-10 rounded-full font-bold transition border border-orange-100 flex items-center justify-center ${info.currentPage === i ? 'bg-orange-600 text-white' : 'bg-white text-orange-600'}">${i}</button>`;
+            }
+            container.innerHTML = html;
+        }
+
+        document.getElementById('searchInput').addEventListener('input', async (e) => {
+            const val = e.target.value.toLowerCase();
+            if (val === '') fetchLessons(1);
+            else {
+                const res = await fetch(`${apiUrl}/tutors?search=${val}`);
+                const data = await res.json();
+                renderLessons(data);
+                document.getElementById('paginationControls').innerHTML = '';
+            }
+        });
+
+        async function fetchAdminStats() {
+    try {
+        const res = await fetch(`${apiUrl}/admin-stats`);
+        const s = await res.json();
+        
+        document.getElementById('totalLessons').textContent = s.TotalLessons || 0;
+        document.getElementById('totalStudents').textContent = s.TotalStudents || 0;
+        document.getElementById('totalTutors').textContent = s.TotalTutors || 0;
+        
+        
+        if (document.getElementById('totalRevenue')) {
+            document.getElementById('totalRevenue').textContent = (s.TotalRevenue || 0).toLocaleString();
+        }
+        if (document.getElementById('avgPrice')) {
+            document.getElementById('avgPrice').textContent = (s.AvgLessonPrice || 0).toFixed(0);
+        }
+if (document.getElementById('maxPrice')) {
+    document.getElementById('maxPrice').textContent = (s.MaxLessonPrice || 0).toFixed(0);
+}
+    } catch (e) {
+        console.error("Error fetching stats:", e);
+    }
+}
+
+        async function fetchBookingHistory() {
+            try {
+                const response = await fetch(`${apiUrl}/booking-history`);
+                const all = await response.json();
+                const id = String(currentUser.userId || currentUser.UserID);
+                const role = currentUser.userRole || currentUser.UserRole;
+                if (role === 'Admin') bookings = all;
+                else if (role === 'Student') bookings = all.filter(b => String(b.StudentID) === id);
+                else if (role === 'Tutor') bookings = all.filter(b => String(b.TutorID) === id);
+                renderBookings();
+            } catch (error) { console.error(error); }
+        }
+
+        function renderBookings() {
+            const body = document.getElementById('bookingsTableBody');
+            body.innerHTML = bookings.length ? bookings.map(b => `
+                <tr class="hover:bg-orange-50/30 transition">
+                    <td class="px-8 py-5 text-sm font-bold text-hero-text">${b.StudentName || 'User'}</td>
+                    <td class="px-8 py-5 text-sm font-medium text-slate-600">${b.LessonTitle}</td>
+                    <td class="px-8 py-5 text-xs text-slate-400 font-bold">${new Date(b.BookingDate).toLocaleDateString()}</td>
+                    <td class="px-8 py-5 text-center"><span class="px-4 py-1 rounded-full text-[9px] font-black uppercase ${b.BookingStatus === 'Pending' ? 'bg-amber-100 text-amber-700' : 'bg-green-100 text-green-700'}">${b.BookingStatus}</span></td>
+                </tr>
+            `).join('') : '<tr><td colspan="4" class="p-10 text-center text-slate-400 font-bold">No history found.</td></tr>';
+        }
+
+    // --- HANDLE BOOK FUNCTION UPDATE ---
+    
+async function handleBook(lessonId) {
+    const sId = currentUser.userId || currentUser.UserID;
+    
+    if (currentUser.userRole !== 'Student' && currentUser.UserRole !== 'Student') {
+        return alert('Only students can book!');
+    }
+    
+    if (!confirm('Confirm booking?')) return;
+    
+    try {
+        const res = await fetch(`${apiUrl}/bookings`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ lessonId, studentId: sId })
+        });
+
+        
+        const resultText = await res.text();
+
+        if (res.ok) { 
+            alert('Booking Successful!'); 
+            await fetchBookingHistory(); 
+            await fetchAdminStats(); 
+        } else {
+            
+            alert(resultText); 
+        }
+    } catch (err) { 
+        alert('Connection Error!'); 
+    }
+}
+
+
+        document.getElementById('logoutButton').onclick = () => { localStorage.clear(); window.location.href='login.html'; };
+        document.getElementById('openAddButton').onclick = () => document.getElementById('addLessonModal').classList.remove('hidden');
+        document.getElementById('closeAddButton').onclick = () => document.getElementById('addLessonModal').classList.add('hidden');
+        
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('nav-active'));
+                btn.classList.add('nav-active');
+                const targetId = btn.dataset.target;
+                if (targetId === 'directory') document.getElementById('directory').classList.remove('hidden');
+                else document.getElementById('directory').classList.add('hidden');
+                const target = document.getElementById(targetId);
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        async function fetchStudents() { const res = await fetch(`${apiUrl}/students`); students = await res.json(); renderDirectory(); }
+        async function fetchTutorsDirectory() { const res = await fetch(`${apiUrl}/tutor-directory`); tutors = await res.json(); renderDirectory(); }
+
+     function renderDirectory() {
+    const body = document.getElementById('directoryTableBody');
+    const list = activeDirectory === 'students' ? students : tutors;
+    
+    body.innerHTML = list.map(u => `
+        <tr class="hover:bg-orange-50/30 transition">
+            <td class="px-8 py-5 font-bold text-hero-text text-sm">${u.FullName}</td>
+            <td class="px-8 py-5 text-slate-500 text-sm font-medium">${u.Email}</td>
+            <td class="px-8 py-5 text-slate-400 text-[10px] font-bold">
+                ${u.JoinDate ? new Date(u.JoinDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'May 2026'}
+            </td>
+        </tr>
+    `).join('');
+}
+
+        document.getElementById('studentsTab').onclick = (e) => { 
+            activeDirectory='students'; document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+            e.target.classList.add('active'); renderDirectory(); 
+        };
+        document.getElementById('tutorsTab').onclick = (e) => { 
+            activeDirectory='tutors'; document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+            e.target.classList.add('active'); renderDirectory(); 
+        };
+
+        async function populateLessonFormOptions() {
+            try {
+                const [tRes, sRes] = await Promise.all([fetch(`${apiUrl}/tutor-options`), fetch(`${apiUrl}/skills`)]);
+                const tutorsData = await tRes.json(); const skillsData = await sRes.json();
+                document.getElementById('tutorSelect').innerHTML = tutorsData.map(t => `<option value="${t.UserID}">${t.FullName}</option>`).join('');
+                document.getElementById('skillSelect').innerHTML = skillsData.map(s => `<option value="${s.SkillID}">${s.SkillName}</option>`).join('');
+            } catch (err) {}
+        }
+
+        document.getElementById('lessonForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const res = await fetch(`${apiUrl}/lessons`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(Object.fromEntries(formData))
+            });
+            if(res.ok) { alert('Lesson Created!'); document.getElementById('addLessonModal').classList.add('hidden'); fetchLessons(1); }
+        };
+    
+        
+
+    
+
+
+    </script>
+</body>
+</html>
